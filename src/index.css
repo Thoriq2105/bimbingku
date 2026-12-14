@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body text-on-background bg-background antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fluid responsive table typography for compact mobile screens */
+@media (max-width: 640px) {
+  .responsive-table th,
+  .responsive-table td {
+    font-size: 12px;
+    line-height: 16px;
+    padding: 10px 10px;
+  }
+}
