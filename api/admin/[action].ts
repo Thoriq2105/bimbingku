@@ -9,13 +9,27 @@ interface ImportRowInput {
   nisn?: string;
   full_name: string;
   gender: 'L' | 'P';
-  class_id: string;
+  class_id?: string;
+  class_name?: string;
   phone?: string;
   address?: string;
   guardian_name?: string;
   guardian_phone?: string;
   email?: string;
   password?: string;
+}
+
+function normalizeClassKey(name: string): string {
+  return name.trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+}
+
+function inferGradeLevel(className: string): string {
+  const token = className.trim().split(/[\s-]+/)[0]?.toUpperCase() || '';
+  if (/^(XII|XI|X|IX|VIII|VII|12|11|10|9|8|7|6|5|4|3|2|1)$/.test(token)) {
+    return token;
+  }
+  const numMatch = className.match(/^(1[0-2]|[1-9])/);
+  return numMatch ? numMatch[1] : 'Umum';
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -39,7 +53,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       let insertedCount = 0;
+      let createdClassesCount = 0;
       const errors: string[] = [];
+
+      // Load active (or latest) academic year & existing classes for flexible matching / auto-creation
+      let activeAy = await queryOne<{ id: string }>(
+        `SELECT id FROM public.academic_years ORDER BY is_active DESC, start_date DESC LIMIT 1`
+      );
+      if (!activeAy) {
+        activeAy = await queryOne<{ id: string }>(
+          `INSERT INTO public.academic_years (name, semester, start_date, end_date, is_active)
+           VALUES ('2026/2027', 'Ganjil', CURRENT_DATE, CURRENT_DATE + interval '6 months', true)
+           RETURNING id`
+        );
+      }
+
+      const existingClasses = await query<{ id: string; name: string }>(`SELECT id, name FROM public.classes`);
+      const classCache = new Map<string, string>(
+        existingClasses.map((c) => [normalizeClassKey(c.name), c.id])
+      );
 
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
@@ -47,8 +79,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const nis = String(row.nis || '').trim();
         const fullName = String(row.full_name || '').trim();
         const gender = row.gender === 'P' ? 'P' : 'L';
+        const rawClassName = String(row.class_name || '').replace(/\s+/g, ' ').trim();
+        let resolvedClassId = String(row.class_id || '').trim();
 
-        if (!nis || !fullName || !row.class_id) {
+        if (!resolvedClassId && rawClassName) {
+          const key = normalizeClassKey(rawClassName);
+          resolvedClassId = classCache.get(key) || '';
+
+          if (!resolvedClassId && activeAy) {
+            const gradeLevel = inferGradeLevel(rawClassName);
+            const insertedClass = await queryOne<{ id: string }>(
+              `INSERT INTO public.classes (academic_year_id, name, grade_level)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (academic_year_id, name) DO UPDATE SET name = EXCLUDED.name
+               RETURNING id`,
+              [activeAy.id, rawClassName, gradeLevel]
+            );
+            if (insertedClass) {
+              resolvedClassId = insertedClass.id;
+              classCache.set(key, resolvedClassId);
+              createdClassesCount++;
+            }
+          }
+        }
+
+        if (!nis || !fullName || !resolvedClassId) {
           errors.push(`Baris ${lineNo}: NIS, Nama Lengkap, dan Kelas wajib diisi.`);
           continue;
         }
@@ -89,7 +144,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               row.nisn ? String(row.nisn).trim() : '',
               fullName,
               gender,
-              row.class_id,
+              resolvedClassId,
               row.phone ? String(row.phone).trim() : '',
               row.address ? String(row.address).trim() : '',
               row.guardian_name ? String(row.guardian_name).trim() : '',
@@ -103,7 +158,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
       }
 
-      return res.status(200).json({ insertedCount, failedCount: errors.length, errors });
+      return res.status(200).json({ insertedCount, createdClassesCount, failedCount: errors.length, errors });
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengimpor data siswa.' });
     }

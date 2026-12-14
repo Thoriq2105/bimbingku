@@ -9,6 +9,7 @@ export interface ParsedStudentRow {
   gender: 'L' | 'P';
   class_name: string;
   class_id: string;
+  isNewClass: boolean;
   phone: string;
   address: string;
   guardian_name: string;
@@ -16,6 +17,10 @@ export interface ParsedStudentRow {
   email: string;
   password: string;
   error?: string;
+}
+
+function normalizeClassKey(name: string): string {
+  return name.trim().toLowerCase().replace(/[\s_-]+/g, ' ');
 }
 
 export function downloadStudentTemplateXlsx(classes: SchoolClass[]) {
@@ -57,7 +62,7 @@ export async function parseStudentImportFile(
   const firstSheet = wb.Sheets[wb.SheetNames[0]];
   const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
 
-  const classByName = new Map(classes.map((c) => [c.name.trim().toLowerCase(), c]));
+  const classByKey = new Map(classes.map((c) => [normalizeClassKey(c.name), c]));
 
   return rawRows.map((raw, idx) => {
     const getVal = (keys: string[]) => {
@@ -73,13 +78,13 @@ export async function parseStudentImportFile(
     const fullName = getVal(['full_name', 'nama_lengkap', 'nama']);
     const genderRaw = getVal(['gender', 'jenis_kelamin', 'jk']).toUpperCase();
     const gender: 'L' | 'P' = genderRaw === 'P' || genderRaw === 'PEREMPUAN' ? 'P' : 'L';
-    const className = getVal(['class_name', 'kelas']);
-    const matchedClass = classByName.get(className.toLowerCase());
+    const className = getVal(['class_name', 'kelas']).replace(/\s+/g, ' ').trim();
+    const matchedClass = className ? classByKey.get(normalizeClassKey(className)) : undefined;
 
     const errors: string[] = [];
     if (!nis) errors.push('NIS kosong');
     if (!fullName) errors.push('Nama lengkap kosong');
-    if (!matchedClass) errors.push(`Kelas "${className || '-'}" tidak ditemukan`);
+    if (!className) errors.push('Kelas kosong');
 
     return {
       rowIndex: idx + 2,
@@ -87,8 +92,9 @@ export async function parseStudentImportFile(
       nisn,
       full_name: fullName,
       gender,
-      class_name: className,
+      class_name: matchedClass ? matchedClass.name : className,
       class_id: matchedClass?.id || '',
+      isNewClass: Boolean(className && !matchedClass),
       phone: getVal(['phone', 'no_hp', 'telepon']),
       address: getVal(['address', 'alamat']),
       guardian_name: getVal(['guardian_name', 'nama_wali']),

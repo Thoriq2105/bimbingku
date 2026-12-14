@@ -233,16 +233,20 @@ export function StudentsPage() {
 
     setImporting(true);
     try {
-      const json = await apiPost<{ insertedCount: number; failedCount: number }>('/api/admin/import-students', {
-        rows: validRows,
-        create_accounts: createAccounts && profile?.role === 'admin',
-      });
+      const json = await apiPost<{ insertedCount: number; createdClassesCount?: number; failedCount: number }>(
+        '/api/admin/import-students',
+        {
+          rows: validRows,
+          create_accounts: createAccounts && profile?.role === 'admin',
+        }
+      );
+      const classNote = json.createdClassesCount ? ` (${json.createdClassesCount} kelas baru dibuat otomatis)` : '';
       showToast(
         'Impor siswa selesai',
         'success',
-        `${json.insertedCount} siswa disimpan${json.failedCount ? `, ${json.failedCount} gagal` : ''}.`
+        `${json.insertedCount} siswa disimpan${classNote}${json.failedCount ? `, ${json.failedCount} gagal` : ''}.`
       );
-      invalidateCache(['students:', 'dashboard:']);
+      invalidateCache(['students:', 'classes:', 'dashboard:']);
       setImportOpen(false);
       setParsedRows([]);
     } catch (err) {
@@ -573,7 +577,7 @@ export function StudentsPage() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         title="Impor Data Siswa (Excel / CSV)"
-        subtitle="Unduh template resmi agar nama kelas cocok dengan database."
+        subtitle="Nama kelas bebas sesuai format sekolah Anda (kelas baru akan dibuat otomatis)."
         size="xl"
       >
         <div className="flex flex-col gap-4">
@@ -647,6 +651,10 @@ export function StudentsPage() {
                         <td className="p-2">
                           {row.error ? (
                             <span className="text-error font-semibold">{row.error}</span>
+                          ) : row.isNewClass ? (
+                            <span className="text-sidebar-active font-semibold">
+                              Siap Impor (Kelas baru dibuat otomatis)
+                            </span>
                           ) : (
                             <span className="text-success font-semibold">Siap Impor</span>
                           )}

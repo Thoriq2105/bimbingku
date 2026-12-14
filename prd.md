@@ -146,4 +146,4 @@ Seluruh tabel dilindungi Row Level Security (RLS):
   - Seluruh akses database melalui Vercel Serverless Functions (`/api/*`) yang memverifikasi cookie JWT dan menegakkan hak akses 5 peran (`counseling_sessions` khusus `guru_bk`, Wali Kelas khusus kelas binaannya, Siswa hanya data pribadinya & ringkasan disetujui BK).
   - Ambang notifikasi pelanggaran otomatis default `>= 3` kejadian (non-ditolak) dalam rentang periode aktif pada `school_settings`, dengan constraint unik `(student_id, period_key, threshold_reached)`.
   - Penomoran dokumen sekuensial `KSL/KNS/PMB/PLG-YYYYMM-XXX` via PostgreSQL advisory lock + `MAX + 1`.
-- **Log Pembaruan Resmi:** Migrasi arsitektur penuh dari Supabase ke **Vercel + Neon PostgreSQL** selesai (auth JWT HttpOnly, 12 endpoint `/api/*`, setup admin awal otomatis di UI login, kompresi logo ke PostgreSQL).
+- **Log Pembaruan Resmi:** Migrasi arsitektur penuh ke **Vercel + Neon PostgreSQL**; penyempurnaan modul **Impor Siswa Excel/CSV** dengan pencocokan nama kelas fleksibel dan pembuatan kelas baru otomatis sesuai format masing-masing sekolah.
