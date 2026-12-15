@@ -190,16 +190,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
-        <div className="px-4 pt-6 pb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 overflow-hidden">
+        <div
+          className={`px-4 pt-6 pb-4 flex ${
+            collapsed ? 'flex-col items-center gap-3' : 'items-center justify-between gap-2'
+          }`}
+        >
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3 overflow-hidden'}`}>
             {schoolSettings?.logo_url ? (
               <img
                 src={schoolSettings.logo_url}
                 alt={schoolName}
-                className="w-9 h-9 rounded-full object-cover bg-surface-elevated border border-on-sidebar/25 shrink-0"
+                className="w-10 h-10 rounded-full object-cover bg-surface-elevated border border-on-sidebar/25 shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-on-sidebar/15 border border-on-sidebar/25 text-on-sidebar flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-on-sidebar/15 border border-on-sidebar/25 text-on-sidebar flex items-center justify-center shrink-0">
                 <Compass className="w-5 h-5" />
               </div>
             )}
@@ -233,7 +237,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 to={item.to}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                  `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded font-label text-label-md transition-colors duration-state-change ${
+                  `flex items-center ${
+                    collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+                  } gap-3 py-2.5 rounded font-label text-label-md transition-colors duration-state-change ${
                     isActive
                       ? 'bg-sidebar-active text-on-primary shadow-md'
                       : 'text-on-sidebar-muted hover:bg-on-sidebar/10 hover:text-on-sidebar'
@@ -254,11 +260,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-3 m-3 rounded-md bg-on-sidebar/10 border border-on-sidebar/15 flex flex-col gap-2.5">
+        <div className={`p-3 m-3 rounded-md bg-on-sidebar/10 border border-on-sidebar/15 flex flex-col gap-2.5 ${collapsed ? 'items-center' : ''}`}>
           <button
             type="button"
             onClick={() => navigate('/profile')}
-            className="flex items-center gap-3 text-left rounded-sm hover:bg-on-sidebar/10 p-1 -m-1 transition-colors duration-state-change"
+            className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3 text-left'} rounded-sm hover:bg-on-sidebar/10 p-1 -m-1 transition-colors duration-state-change`}
             title="Pengaturan Profil Akun"
           >
             <div className="relative shrink-0">
