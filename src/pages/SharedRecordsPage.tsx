@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import { EmptyState } from '../components/ui/EmptyState';
+import { ProfileCardSkeleton } from '../components/ui/Skeleton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { apiGet } from '../lib/api';
 import { formatDateId } from '../lib/format';
@@ -39,7 +40,10 @@ export function SharedRecordsPage() {
       </section>
 
       {loading ? (
-        <div className="p-8 text-center font-body text-body-md text-on-surface-variant">Memuat data...</div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+          <ProfileCardSkeleton />
+          <ProfileCardSkeleton />
+        </div>
       ) : sharedRecords.length === 0 && coachingRecords.length === 0 ? (
         <section className="bg-surface-elevated/90 border border-outline-variant rounded-md shadow-sm">
           <EmptyState

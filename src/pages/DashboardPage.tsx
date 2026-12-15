@@ -14,6 +14,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { apiGet } from '../lib/api';
@@ -110,15 +111,7 @@ export function DashboardPage() {
   }, [loadDashboard]);
 
   if (loading || !data) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md animate-pulse">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-28 rounded-md bg-surface-elevated/70 border border-outline-variant" />
-        ))}
-        <div className="sm:col-span-2 lg:col-span-2 h-64 rounded-md bg-surface-elevated/70 border border-outline-variant" />
-        <div className="h-64 rounded-md bg-surface-elevated/70 border border-outline-variant" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   // ==================== PORTAL SISWA DASHBOARD ====================

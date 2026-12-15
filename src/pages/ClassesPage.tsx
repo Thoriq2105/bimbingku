@@ -3,6 +3,7 @@ import { Calendar, CheckCircle2, Edit3, Loader2, Plus, School, Trash2 } from 'lu
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -236,7 +237,7 @@ export function ClassesPage() {
       {/* Classes Table */}
       <section className="bg-surface-elevated/90 border border-outline-variant rounded-md shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center font-body text-body-md text-on-surface-variant">Memuat daftar kelas...</div>
+          <TableSkeleton rows={5} />
         ) : classes.length === 0 ? (
           <EmptyState
             icon={<School className="w-6 h-6" />}

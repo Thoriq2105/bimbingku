@@ -3,6 +3,7 @@ import { Loader2, Megaphone, Plus, Trash2 } from 'lucide-react';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
+import { ProfileCardSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPost } from '../lib/api';
@@ -106,8 +107,9 @@ export function AnnouncementsPage() {
 
       <section className="flex flex-col gap-3">
         {loading ? (
-          <div className="bg-surface-elevated/90 border border-outline-variant rounded-md p-8 text-center font-body text-body-md text-on-surface-variant">
-            Memuat pengumuman...
+          <div className="flex flex-col gap-3">
+            <ProfileCardSkeleton />
+            <ProfileCardSkeleton />
           </div>
         ) : rows.length === 0 ? (
           <div className="bg-surface-elevated/90 border border-outline-variant rounded-md">

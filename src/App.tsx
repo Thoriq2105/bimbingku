@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
+import { AppBootSkeleton } from './components/ui/Skeleton';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
@@ -30,14 +30,7 @@ function ProtectedRoute({
   const { profile, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-canvas-start via-background to-canvas-end">
-        <div className="flex flex-col items-center gap-3 text-primary">
-          <Loader2 className="w-8 h-8 animate-spin" />
-          <p className="font-label text-label-lg">Memuat BIMBINGKU...</p>
-        </div>
-      </div>
-    );
+    return <AppBootSkeleton />;
   }
 
   if (!profile) {

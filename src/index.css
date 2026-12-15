@@ -20,6 +20,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e6eef8 25%, #f8fafd 50%, #e6eef8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
 /* Fluid responsive table typography for compact mobile screens */
 @media (max-width: 640px) {
   .responsive-table th,

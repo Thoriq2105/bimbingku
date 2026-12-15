@@ -15,6 +15,7 @@ import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
 import { PaginationBar } from '../components/ui/PaginationBar';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -344,7 +345,7 @@ export function StudentsPage() {
 
       <section className="bg-surface-elevated/90 border border-outline-variant rounded-md shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center font-body text-body-md text-on-surface-variant">Memuat data siswa...</div>
+          <TableSkeleton rows={6} />
         ) : students.length === 0 ? (
           <EmptyState
             icon={<Users className="w-6 h-6" />}

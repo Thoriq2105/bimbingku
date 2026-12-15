@@ -4,6 +4,7 @@ import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
 import { PaginationBar } from '../components/ui/PaginationBar';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../lib/api';
@@ -334,9 +335,7 @@ export function CounselingPage() {
 
           <section className="bg-surface-elevated/90 border border-outline-variant rounded-md shadow-sm overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center font-body text-body-md text-on-surface-variant">
-                Memuat catatan konseling...
-              </div>
+              <TableSkeleton rows={5} />
             ) : sessions.length === 0 ? (
               <EmptyState
                 icon={<Lock className="w-6 h-6" />}
@@ -416,7 +415,7 @@ export function CounselingPage() {
       ) : (
         <section className="bg-surface-elevated/90 border border-outline-variant rounded-md shadow-sm overflow-hidden">
           {loading ? (
-            <div className="p-8 text-center font-body text-body-md text-on-surface-variant">Memuat data...</div>
+            <TableSkeleton rows={4} />
           ) : sharedRecords.length === 0 ? (
             <EmptyState
               icon={<Sparkles className="w-6 h-6" />}
