@@ -18,7 +18,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { apiGet } from '../lib/api';
 import { getCached, setCached, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId, getInitials } from '../lib/format';
+import { formatDateId, formatTimeWib, getInitials } from '../lib/format';
 import type {
   CoachingRecord,
   ConsultationRequest,
@@ -397,7 +397,7 @@ export function DashboardPage() {
               </div>
             </div>
             <span className="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-              Data Langsung
+              Semester Berjalan
             </span>
           </header>
 
@@ -493,14 +493,10 @@ export function DashboardPage() {
                 ) : (
                   data.todaySchedules.map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-3">
-                      <span className="font-label text-label-md text-on-surface-variant tabular-nums w-20 shrink-0">
+                      <span className="font-label text-label-md text-on-surface-variant tabular-nums w-24 shrink-0">
                         {item.scheduled_at
-                          ? new Date(item.scheduled_at).toLocaleTimeString('id-ID', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })
-                          : item.preferred_time}{' '}
-                        WIB
+                          ? formatTimeWib(item.scheduled_at)
+                          : `${item.preferred_time} WIB`}
                       </span>
                       <div className="flex items-center gap-2.5 flex-1 min-w-0">
                         <div className="w-7 h-7 rounded-full bg-secondary text-primary font-label text-label-sm flex items-center justify-center shrink-0">
@@ -670,8 +666,8 @@ export function DashboardPage() {
           <div className="pt-3 border-t border-outline-variant flex items-center justify-between">
             <span className="font-body text-body-sm text-on-surface-variant">
               {profile?.role === 'guru_bk'
-                ? `${data.counselingCount} sesi konseling rahasia tersimpan`
-                : 'Privasi catatan konseling terlindungi RLS'}
+                ? `${data.counselingCount} sesi konseling tersimpan`
+                : 'Layanan bimbingan dan konseling terpadu'}
             </span>
             {['admin', 'guru_bk', 'kepala_sekolah'].includes(profile?.role || '') && (
               <Link to="/reports" className="font-label text-label-md text-sidebar-active hover:text-primary">

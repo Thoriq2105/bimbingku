@@ -8,7 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../lib/api';
 import { getCached, invalidateCache, setCached, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getTodayWibDate } from '../lib/format';
 import type { CounselingSession, Student, StudentSharedRecord } from '../types/database';
 
 const PAGE_SIZE = 10;
@@ -41,7 +41,7 @@ export function CounselingPage() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     student_id: '',
-    session_date: new Date().toISOString().slice(0, 10),
+    session_date: getTodayWibDate(),
     service_type: 'Konseling Individu' as CounselingSession['service_type'],
     topic: '',
     confidential_notes: '',
@@ -54,7 +54,7 @@ export function CounselingPage() {
   const [shareForm, setShareForm] = useState({
     student_id: '',
     source_type: 'perkembangan' as 'layanan' | 'perkembangan',
-    record_date: new Date().toISOString().slice(0, 10),
+    record_date: getTodayWibDate(),
     title: '',
     shared_summary: '',
     is_approved: true,
@@ -112,7 +112,7 @@ export function CounselingPage() {
         <Lock className="w-10 h-10 text-error mx-auto mb-3" />
         <h2 className="font-headline text-headline-md text-on-surface">Akses Terbatas — Khusus Guru BK</h2>
         <p className="font-body text-body-md text-on-surface-variant mt-1">
-          Catatan konseling bersifat rahasia dan dilindungi kebijakan Row Level Security (RLS).
+          Catatan sesi konseling bersifat rahasia dan hanya dapat diakses oleh Guru BK berwenang.
         </p>
       </div>
     );
@@ -122,7 +122,7 @@ export function CounselingPage() {
     setEditingId(null);
     setForm({
       student_id: students[0]?.id || '',
-      session_date: new Date().toISOString().slice(0, 10),
+      session_date: getTodayWibDate(),
       service_type: 'Konseling Individu',
       topic: '',
       confidential_notes: '',
@@ -236,7 +236,7 @@ export function CounselingPage() {
               </span>
             </div>
             <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
-              Seluruh catatan sesi konseling hanya dapat diakses Guru BK. Gunakan tab Ringkasan Portal Siswa untuk membagikan perkembangan yang aman bagi siswa.
+              Arsip sesi konseling privat Guru BK dan pengelolaan ringkasan perkembangan untuk Portal Siswa.
             </p>
           </div>
         </div>
@@ -248,7 +248,7 @@ export function CounselingPage() {
               setShareForm({
                 student_id: students[0]?.id || '',
                 source_type: 'perkembangan',
-                record_date: new Date().toISOString().slice(0, 10),
+                record_date: getTodayWibDate(),
                 title: '',
                 shared_summary: '',
                 is_approved: true,

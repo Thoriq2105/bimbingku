@@ -21,6 +21,7 @@ import {
   Settings,
   Sparkles,
   TrendingUp,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -156,6 +157,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: Settings,
       roles: ['admin'],
     },
+    {
+      to: '/profile',
+      label: 'Profil Saya',
+      icon: UserCog,
+      roles: ['admin', 'guru_bk', 'wali_kelas', 'kepala_sekolah', 'siswa'],
+    },
   ];
 
   const allowedNav = navItems.filter((item) => item.roles.includes(profile.role));
@@ -164,7 +171,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const handleManualRefresh = () => {
     setRefreshing(true);
     clearAllCache();
-    showToast('Data disegarkan', 'info', 'Mengambil data terbaru dari Neon PostgreSQL.');
+    showToast('Data disegarkan', 'info', 'Menampilkan data terbaru.');
     window.setTimeout(() => setRefreshing(false), 500);
   };
 
@@ -248,10 +255,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-3 m-3 rounded-md bg-on-sidebar/10 border border-on-sidebar/15 flex flex-col gap-2.5">
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/profile')}
+            className="flex items-center gap-3 text-left rounded-sm hover:bg-on-sidebar/10 p-1 -m-1 transition-colors duration-state-change"
+            title="Pengaturan Profil Akun"
+          >
             <div className="relative shrink-0">
-              <div className="w-10 h-10 rounded-full bg-sidebar-active text-on-primary font-label text-label-md flex items-center justify-center border border-on-sidebar/30">
-                {getInitials(profile.full_name)}
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-sidebar-active text-on-primary font-label text-label-md flex items-center justify-center border border-on-sidebar/30">
+                {profile.avatar_url ? (
+                  <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" />
+                ) : (
+                  getInitials(profile.full_name)
+                )}
               </div>
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-sidebar-end" />
             </div>
@@ -264,7 +280,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </p>
               </div>
             )}
-          </div>
+          </button>
           <button
             type="button"
             onClick={handleSignOut}
@@ -469,10 +485,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
             <div className="p-4 border-t border-on-sidebar/15 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-title text-title-md truncate">{profile.full_name}</p>
-                <p className="font-body text-body-sm text-on-sidebar-muted">{getRoleLabel(profile.role)}</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/profile')}
+                className="min-w-0 text-left flex items-center gap-2.5"
+              >
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-sidebar-active text-on-primary font-label text-label-sm flex items-center justify-center shrink-0">
+                  {profile.avatar_url ? (
+                    <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" />
+                  ) : (
+                    getInitials(profile.full_name)
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-title text-title-md truncate">{profile.full_name}</p>
+                  <p className="font-body text-body-sm text-on-sidebar-muted">{getRoleLabel(profile.role)}</p>
+                </div>
+              </button>
               <button
                 type="button"
                 onClick={handleSignOut}

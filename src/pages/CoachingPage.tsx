@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../lib/api';
 import { invalidateCache, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getTodayWibDate } from '../lib/format';
 import type { CoachingRecord, CoachingStatus, Student } from '../types/database';
 import { exportCoachingSummonsPdf } from '../utils/pdfReports';
 
@@ -34,7 +34,7 @@ export function CoachingPage() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     student_id: '',
-    coaching_date: new Date().toISOString().slice(0, 10),
+    coaching_date: getTodayWibDate(),
     title: '',
     action_taken: '',
     follow_up_plan: '',
@@ -82,7 +82,7 @@ export function CoachingPage() {
     setEditingId(null);
     setForm({
       student_id: students[0]?.id || '',
-      coaching_date: new Date().toISOString().slice(0, 10),
+      coaching_date: getTodayWibDate(),
       title: '',
       action_taken: '',
       follow_up_plan: '',

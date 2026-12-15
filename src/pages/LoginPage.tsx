@@ -43,58 +43,80 @@ export function LoginPage() {
   };
 
   const schoolName = schoolSettings?.school_name || 'Sistem Manajemen BK Sekolah';
+  const bannerUrl = schoolSettings?.login_banner_url;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-canvas-start via-background to-canvas-end">
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-lg overflow-hidden shadow-xl border border-outline-variant bg-surface-elevated">
-        {/* Left Branding Panel */}
-        <div className="lg:col-span-5 bg-gradient-to-b from-sidebar-start to-sidebar-end text-on-sidebar p-7 sm:p-9 flex flex-col justify-between gap-8">
-          <div>
+        {/* Left Branding Panel — Preserves Reference Luminous Blue Colors + Editable Banner Photo */}
+        <div className="lg:col-span-5 relative bg-gradient-to-b from-sidebar-start to-sidebar-end text-on-sidebar p-7 sm:p-9 flex flex-col justify-between gap-6 overflow-hidden">
+          {bannerUrl && (
+            <>
+              <img
+                src={bannerUrl}
+                alt={`Banner ${schoolName}`}
+                className="absolute inset-0 w-full h-full object-cover opacity-30"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-sidebar-start/85 via-sidebar-start/75 to-sidebar-end/90" />
+            </>
+          )}
+
+          <div className="relative z-10">
             <div className="flex items-center gap-3">
               {schoolSettings?.logo_url ? (
                 <img
                   src={schoolSettings.logo_url}
                   alt={schoolName}
-                  className="w-11 h-11 rounded-full object-cover bg-surface-elevated border border-on-sidebar/30"
+                  className="w-11 h-11 rounded-full object-cover bg-surface-elevated border border-on-sidebar/30 shrink-0"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-full bg-on-sidebar/15 border border-on-sidebar/25 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-on-sidebar/15 border border-on-sidebar/25 flex items-center justify-center shrink-0">
                   <Compass className="w-6 h-6 text-on-sidebar" />
                 </div>
               )}
-              <div>
+              <div className="min-w-0">
                 <h1 className="font-headline text-headline-md text-on-sidebar tracking-tight">BIMBINGKU</h1>
-                <p className="font-body text-body-sm text-on-sidebar-muted">{schoolName}</p>
+                <p className="font-body text-body-sm text-on-sidebar-muted truncate">{schoolName}</p>
               </div>
             </div>
 
-            <div className="mt-8">
+            {bannerUrl && (
+              <div className="mt-6 rounded-md overflow-hidden border border-on-sidebar/20 shadow-md">
+                <img
+                  src={bannerUrl}
+                  alt={`Foto ${schoolName}`}
+                  className="w-full h-36 object-cover"
+                />
+              </div>
+            )}
+
+            <div className={bannerUrl ? 'mt-5' : 'mt-8'}>
               <h2 className="font-headline text-headline-lg text-on-sidebar leading-snug">
-                Pendampingan Siswa yang Aman, Terstruktur, dan Rahasia
+                Pendampingan Siswa yang Aman, Terstruktur, dan Terpercaya
               </h2>
               <p className="font-body text-body-md text-on-sidebar-muted mt-3 leading-relaxed">
-                Platform terpadu bagi Guru BK, Wali Kelas, Kepala Sekolah, Admin, dan Siswa untuk layanan konsultasi, pembinaan, serta pemantauan kedisiplinan.
+                Layanan Bimbingan dan Konseling terpadu bagi Guru BK, Wali Kelas, Kepala Sekolah, Administrator, dan Siswa.
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-md bg-on-sidebar/10 border border-on-sidebar/15 flex items-start gap-3">
+          <div className="relative z-10 p-4 rounded-md bg-on-sidebar/10 border border-on-sidebar/15 flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-on-sidebar shrink-0 mt-0.5" />
             <p className="font-body text-body-sm text-on-sidebar-muted">
-              Catatan konseling dilindungi otorisasi peran ketat dan hanya dapat dibuka oleh Guru BK berwenang.
+              Privasi catatan konseling siswa terjaga aman dan hanya dapat diakses oleh Guru BK berwenang.
             </p>
           </div>
         </div>
 
-        {/* Right Login / Bootstrap Form */}
+        {/* Right Login / Initial Admin Setup Form */}
         <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
           <div className="mb-6">
             <h2 className="font-headline text-headline-lg text-primary">
-              {needsBootstrap ? 'Setup Akun Administrator Awal' : 'Masuk ke Akun Anda'}
+              {needsBootstrap ? 'Aktivasi Akun Administrator Pertama' : 'Masuk ke Akun Anda'}
             </h2>
             <p className="font-body text-body-md text-on-surface-variant mt-1">
               {needsBootstrap
-                ? 'Database Neon belum memiliki pengguna. Buat akun Admin pertama Anda untuk mulai mengelola sekolah.'
+                ? 'Silakan buat akun Administrator utama sekolah untuk memulai pengelolaan sistem.'
                 : 'Gunakan email dan kata sandi yang terdaftar di sekolah.'}
             </p>
           </div>
@@ -103,12 +125,8 @@ export function LoginPage() {
             <div className="mb-5 p-4 rounded-sm bg-warning-container border border-warning/30 text-on-warning-container flex items-start gap-3">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <div className="font-body text-body-sm">
-                <p className="font-semibold">Konfigurasi Database Neon belum diisi.</p>
-                <p className="mt-0.5">
-                  Tambahkan <code className="font-mono">DATABASE_URL</code> dan{' '}
-                  <code className="font-mono">JWT_SECRET</code> pada environment variables Vercel lalu jalankan migrasi{' '}
-                  <code className="font-mono">db/migrations/001_init_neon.sql</code>.
-                </p>
+                <p className="font-semibold">Konfigurasi sistem belum lengkap.</p>
+                <p className="mt-0.5">Hubungi Administrator sistem untuk memeriksa koneksi server sekolah.</p>
               </div>
             </div>
           )}
@@ -204,7 +222,7 @@ export function LoginPage() {
 
           {!needsBootstrap && (
             <p className="mt-6 font-body text-body-sm text-on-surface-variant text-center">
-              Belum memiliki akun atau lupa kata sandi? Hubungi Administrator / Guru BK sekolah Anda.
+              Belum memiliki akun atau lupa kata sandi? Hubungi Administrator atau Guru BK sekolah Anda.
             </p>
           )}
         </div>

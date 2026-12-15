@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiGet, apiPatch, apiPost } from '../lib/api';
 import { invalidateCache, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getTodayWibDate } from '../lib/format';
 import type { ConsultationRequest, ConsultationStatus, Student } from '../types/database';
 
 const PAGE_SIZE = 10;
@@ -38,7 +38,7 @@ export function ConsultationsPage() {
     student_id: '',
     category: 'Akademik' as ConsultationRequest['category'],
     reason: '',
-    preferred_date: new Date().toISOString().slice(0, 10),
+    preferred_date: getTodayWibDate(),
     preferred_time: '09:00',
     location: 'Ruang BK',
   });
@@ -92,7 +92,7 @@ export function ConsultationsPage() {
       student_id: isStudent ? studentRecord?.id || '' : students[0]?.id || '',
       category: 'Akademik',
       reason: '',
-      preferred_date: new Date().toISOString().slice(0, 10),
+      preferred_date: getTodayWibDate(),
       preferred_time: '09:00',
       location: 'Ruang BK',
     });
@@ -153,7 +153,7 @@ export function ConsultationsPage() {
     try {
       const scheduledAt =
         ['disetujui', 'dijadwalkan_ulang', 'selesai'].includes(reviewForm.status) && reviewForm.scheduled_date
-          ? `${reviewForm.scheduled_date}T${reviewForm.scheduled_time || '09:00'}:00`
+          ? `${reviewForm.scheduled_date}T${reviewForm.scheduled_time || '09:00'}:00+07:00`
           : null;
 
       await apiPatch('/api/consultations', {

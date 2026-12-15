@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getStudentIdForUser, requireAuth } from './_lib/auth.js';
-import { query, queryOne } from './_lib/db.js';
+import { getTodayWibDate, query, queryOne } from './_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -86,7 +86,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [
           b.student_id,
           caller.id,
-          b.coaching_date || new Date().toISOString().slice(0, 10),
+          b.coaching_date || getTodayWibDate(),
           String(b.title).trim(),
           String(b.action_taken).trim(),
           String(b.follow_up_plan).trim(),

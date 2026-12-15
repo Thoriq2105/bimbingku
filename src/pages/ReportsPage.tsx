@@ -3,7 +3,7 @@ import { Download, FileBarChart, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiGet } from '../lib/api';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getMonthsAgoWibDate, getTodayWibDate } from '../lib/format';
 import type {
   CoachingRecord,
   ConsultationRequest,
@@ -40,12 +40,8 @@ export function ReportsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classId, setClassId] = useState('');
   const [studentId, setStudentId] = useState('');
-  const [startDate, setStartDate] = useState(() => {
-    const d = new Date();
-    d.setMonth(d.getMonth() - 3);
-    return d.toISOString().slice(0, 10);
-  });
-  const [endDate, setEndDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(() => getMonthsAgoWibDate(3));
+  const [endDate, setEndDate] = useState(() => getTodayWibDate());
 
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -151,7 +147,7 @@ export function ReportsPage() {
         <div>
           <h2 className="font-headline text-headline-md text-primary">Pusat Laporan PDF BIMBINGKU</h2>
           <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
-            Ekspor Laporan Konsultasi, Laporan Pembinaan, Rekap Pelanggaran, dan Laporan Aktivitas Layanan BK dengan filter siswa, kelas, dan periode.
+            Unduh laporan resmi konsultasi, pembinaan, rekap pelanggaran, dan aktivitas layanan BK dalam format PDF.
           </p>
         </div>
       </section>

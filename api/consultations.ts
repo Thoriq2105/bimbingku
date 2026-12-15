@@ -94,7 +94,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           String(b.reason).trim(),
           b.preferred_date,
           b.preferred_time || '09:00',
-          isBk ? `${b.preferred_date}T${b.preferred_time || '09:00'}:00` : null,
+          isBk ? `${b.preferred_date}T${b.preferred_time || '09:00'}:00+07:00` : null,
           String(b.location || 'Ruang BK').trim(),
           isBk ? 'disetujui' : 'diajukan',
           caller.id,

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS public.school_settings (
   principal_name text DEFAULT '',
   principal_nip text DEFAULT '',
   logo_url text DEFAULT '',
+  login_banner_url text DEFAULT '',
   violation_period_type text NOT NULL DEFAULT 'semester' CHECK (violation_period_type IN ('weekly', 'monthly', 'semester', 'academic_year', 'custom')),
   violation_period_start date,
   violation_period_end date,

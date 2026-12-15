@@ -12,6 +12,7 @@ import { CounselingPage } from './pages/CounselingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SharedRecordsPage } from './pages/SharedRecordsPage';
@@ -150,6 +151,14 @@ export function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
                   <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

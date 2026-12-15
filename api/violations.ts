@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getStudentIdForUser, isHomeroomOfStudent, requireAuth } from './_lib/auth.js';
-import { query, queryOne } from './_lib/db.js';
+import { getTodayWibDate, query, queryOne } from './_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -98,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           b.student_id,
           b.category_id,
           caller.id,
-          b.incident_date || new Date().toISOString().slice(0, 10),
+          b.incident_date || getTodayWibDate(),
           String(b.description).trim(),
           isAutoVerified ? 'terverifikasi' : 'menunggu',
           isAutoVerified ? caller.id : null,

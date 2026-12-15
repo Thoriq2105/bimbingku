@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requireAuth } from './_lib/auth.js';
-import { query, queryOne } from './_lib/db.js';
+import { getTodayWibDate, query, queryOne } from './_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -109,11 +109,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           const createdCoach = await queryOne<{ id: string }>(
             `INSERT INTO public.coaching_records
               (student_id, counselor_id, coaching_date, title, action_taken, follow_up_plan, status)
-             VALUES ($1,$2,CURRENT_DATE,$3,$4,$5,'berjalan')
+             VALUES ($1,$2,$3,$4,$5,$6,'berjalan')
              RETURNING id`,
             [
               existing.student_id,
               caller.id,
+              getTodayWibDate(),
               `Tindak Lanjut Pelanggaran (${existing.violation_count}x Periode ${existing.period_key})`,
               String(follow_up_notes).trim(),
               'Pemantauan kedisiplinan berkala bersama wali kelas.',

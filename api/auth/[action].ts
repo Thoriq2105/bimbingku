@@ -3,6 +3,7 @@ import {
   clearAuthCookie,
   getSessionProfile,
   hashPassword,
+  requireAuth,
   setAuthCookie,
   signSessionToken,
   verifyPassword,
@@ -136,6 +137,73 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(201).json({ profile: created });
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal setup admin awal.' });
+    }
+  }
+
+  if (action === 'profile') {
+    if (req.method !== 'PATCH') return res.status(405).json({ error: 'Metode HTTP tidak didukung.' });
+    try {
+      const caller = await requireAuth(req, res);
+      if (!caller) return;
+
+      const { full_name, phone, avatar_url, current_password, new_password } = req.body || {};
+      const sets: string[] = [];
+      const params: unknown[] = [];
+      let idx = 1;
+
+      if (full_name !== undefined) {
+        const cleanName = String(full_name).trim();
+        if (!cleanName) return res.status(400).json({ error: 'Nama lengkap tidak boleh kosong.' });
+        sets.push(`full_name = $${idx++}`);
+        params.push(cleanName);
+      }
+      if (phone !== undefined) {
+        sets.push(`phone = $${idx++}`);
+        params.push(phone ? String(phone).trim() : null);
+      }
+      if (avatar_url !== undefined) {
+        const cleanAvatar = String(avatar_url || '').trim();
+        if (cleanAvatar.length > 600000) {
+          return res.status(400).json({ error: 'Ukuran foto profil terlalu besar.' });
+        }
+        sets.push(`avatar_url = $${idx++}`);
+        params.push(cleanAvatar || null);
+      }
+
+      if (new_password) {
+        if (!current_password) {
+          return res.status(400).json({ error: 'Masukkan kata sandi saat ini untuk mengubah kata sandi.' });
+        }
+        if (String(new_password).length < 6) {
+          return res.status(400).json({ error: 'Kata sandi baru minimal 6 karakter.' });
+        }
+        const row = await queryOne<{ password_hash: string }>(
+          `SELECT password_hash FROM public.profiles WHERE id = $1 LIMIT 1`,
+          [caller.id]
+        );
+        if (!row || !verifyPassword(String(current_password), row.password_hash)) {
+          return res.status(400).json({ error: 'Kata sandi saat ini tidak sesuai.' });
+        }
+        sets.push(`password_hash = $${idx++}`);
+        params.push(hashPassword(String(new_password)));
+      }
+
+      if (sets.length === 0) {
+        return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim.' });
+      }
+
+      params.push(caller.id);
+      const updated = await queryOne<AuthProfile>(
+        `UPDATE public.profiles
+         SET ${sets.join(', ')}, updated_at = now()
+         WHERE id = $${idx}
+         RETURNING id, full_name, email, role, nip_nis, phone, avatar_url, is_active, created_at, updated_at`,
+        params
+      );
+
+      return res.status(200).json({ profile: updated });
+    } catch (err) {
+      return res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal memperbarui profil.' });
     }
   }
 

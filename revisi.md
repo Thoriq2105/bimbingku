@@ -1,2 +1,2 @@
 # Log Revisi Aktif
-*(Tidak ada revisi tertunda — perbaikan auto-create & pencocokan fleksibel kelas saat impor siswa telah diterapkan dan disinkronkan ke `prd.md`.)*
+*(Tidak ada revisi tertunda — copy profesional, pengaturan profil akun, waktu Indonesia WIB, dan banner login telah diterapkan dan disinkronkan ke `prd.md`.)*

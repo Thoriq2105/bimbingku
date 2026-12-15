@@ -28,3 +28,26 @@ export async function queryOne<T = Record<string, unknown>>(
   const rows = await query<T>(text, params);
   return rows[0] ?? null;
 }
+
+export function getTodayWibDate(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+export function getWibYearMonth(offsetMonths = 0): { ym: string; label: string } {
+  const wibNowStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const [y, m] = wibNowStr.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 - offsetMonths, 15));
+  const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  const label = new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'UTC' }).format(d);
+  return { ym, label };
+}

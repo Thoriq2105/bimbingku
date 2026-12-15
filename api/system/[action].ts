@@ -40,10 +40,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await query(
           `UPDATE public.school_settings
            SET school_name=$1, npsn=$2, address=$3, phone=$4, email=$5,
-               principal_name=$6, principal_nip=$7, logo_url=$8,
-               violation_period_type=$9, violation_period_start=$10, violation_period_end=$11,
-               violation_threshold=$12, updated_at=now()
-           WHERE id=$13`,
+               principal_name=$6, principal_nip=$7, logo_url=$8, login_banner_url=$9,
+               violation_period_type=$10, violation_period_start=$11, violation_period_end=$12,
+               violation_threshold=$13, updated_at=now()
+           WHERE id=$14`,
           [
             String(b.school_name || '').trim(),
             String(b.npsn || '').trim(),
@@ -53,6 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             String(b.principal_name || '').trim(),
             String(b.principal_nip || '').trim(),
             String(b.logo_url || '').trim(),
+            String(b.login_banner_url || '').trim(),
             b.violation_period_type || 'semester',
             b.violation_period_start || null,
             b.violation_period_end || null,

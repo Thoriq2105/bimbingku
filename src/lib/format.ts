@@ -1,29 +1,67 @@
 import type { UserRole } from '../types/database';
 
+const WIB_TIMEZONE = 'Asia/Jakarta';
+
+export function getTodayWibDate(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: WIB_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+export function getMonthsAgoWibDate(months: number): string {
+  const [y, m, d] = getTodayWibDate().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 - months, d));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(
+    dt.getUTCDate()
+  ).padStart(2, '0')}`;
+}
+
 export function formatDateId(dateStr?: string | null, withTime = false): string {
   if (!dateStr) return '-';
-  const date = new Date(dateStr.length === 10 ? `${dateStr}T00:00:00` : dateStr);
+  const normalized =
+    dateStr.length === 10 ? `${dateStr}T00:00:00+07:00` : dateStr;
+  const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return dateStr;
 
   if (withTime) {
-    return new Intl.DateTimeFormat('id-ID', {
+    const formatted = new Intl.DateTimeFormat('id-ID', {
+      timeZone: WIB_TIMEZONE,
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      hour12: false,
     }).format(date);
+    return `${formatted} WIB`;
   }
 
   return new Intl.DateTimeFormat('id-ID', {
+    timeZone: WIB_TIMEZONE,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   }).format(date);
 }
 
+export function formatTimeWib(dateStr?: string | null): string {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return '-';
+  return `${new Intl.DateTimeFormat('id-ID', {
+    timeZone: WIB_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date)} WIB`;
+}
+
 export function formatFullHeaderDate(): string {
   return new Intl.DateTimeFormat('id-ID', {
+    timeZone: WIB_TIMEZONE,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -32,7 +70,12 @@ export function formatFullHeaderDate(): string {
 }
 
 export function getTimeGreeting(): string {
-  const hour = new Date().getHours();
+  const hourStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: WIB_TIMEZONE,
+    hour: '2-digit',
+    hour12: false,
+  }).format(new Date());
+  const hour = Number(hourStr);
   if (hour < 11) return 'Selamat Pagi';
   if (hour < 15) return 'Selamat Siang';
   if (hour < 18) return 'Selamat Sore';

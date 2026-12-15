@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getStudentIdForUser, requireAuth } from './_lib/auth.js';
-import { query, queryOne } from './_lib/db.js';
+import { getTodayWibDate, getWibYearMonth, query, queryOne } from './_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
@@ -13,11 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const months: Array<{ ym: string; label: string; count: number }> = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(1);
-      d.setMonth(d.getMonth() - i);
-      const ym = d.toISOString().slice(0, 7);
-      const label = new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(d);
+      const { ym, label } = getWibYearMonth(i);
       months.push({ ym, label, count: 0 });
     }
 
@@ -195,7 +191,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           : Promise.resolve([]),
       ]);
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = getTodayWibDate();
     const todaySchedules = consultations.filter((c) => {
       if (!['disetujui', 'dijadwalkan_ulang'].includes(c.status)) return false;
       const d = (c.scheduled_at ? String(c.scheduled_at) : String(c.preferred_date || '')).slice(0, 10);

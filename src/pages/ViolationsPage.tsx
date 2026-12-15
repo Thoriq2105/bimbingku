@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../lib/api';
 import { invalidateCache, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getTodayWibDate } from '../lib/format';
 import type {
   Student,
   Violation,
@@ -42,7 +42,7 @@ export function ViolationsPage() {
   const [form, setForm] = useState({
     student_id: '',
     category_id: '',
-    incident_date: new Date().toISOString().slice(0, 10),
+    incident_date: getTodayWibDate(),
     description: '',
     verify_immediately: false,
   });
@@ -95,7 +95,7 @@ export function ViolationsPage() {
     setForm({
       student_id: students[0]?.id || '',
       category_id: categories[0]?.id || '',
-      incident_date: new Date().toISOString().slice(0, 10),
+      incident_date: getTodayWibDate(),
       description: '',
       verify_immediately: isGuruBk,
     });
@@ -120,11 +120,7 @@ export function ViolationsPage() {
       await apiPost('/api/violations', form);
 
       invalidateCache(['dashboard:']);
-      showToast(
-        'Pelanggaran dicatat',
-        'success',
-        'Sistem otomatis mengecek ambang batas pelanggaran (≥ 3x) pada periode aktif.'
-      );
+      showToast('Catatan pelanggaran disimpan', 'success');
       setModalOpen(false);
       loadData();
     } catch (err) {
@@ -183,7 +179,7 @@ export function ViolationsPage() {
           <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
             {profile?.role === 'siswa'
               ? 'Pantau catatan kedisiplinan pribadi Anda dan status verifikasinya.'
-              : 'Setiap catatan pelanggaran otomatis dihitung sistem untuk memicu notifikasi BK bila mencapai ambang batas periode.'}
+              : 'Pencatatan, pemantauan, dan verifikasi kedisiplinan siswa secara terpadu.'}
           </p>
         </div>
         {canCreate && (

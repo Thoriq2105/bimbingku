@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { formatDateId } from '../lib/format';
+import { formatDateId, getTodayWibDate } from '../lib/format';
 import type {
   CoachingRecord,
   ConsultationRequest,
@@ -144,7 +144,7 @@ export async function exportConsultationReportPdf(
   });
 
   appendSignatureBlock(doc, school, printedBy);
-  doc.save(`BIMBINGKU_Laporan_Konsultasi_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`BIMBINGKU_Laporan_Konsultasi_${getTodayWibDate()}.pdf`);
 }
 
 export async function exportCoachingReportPdf(
@@ -177,7 +177,7 @@ export async function exportCoachingReportPdf(
   });
 
   appendSignatureBlock(doc, school, printedBy);
-  doc.save(`BIMBINGKU_Laporan_Pembinaan_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`BIMBINGKU_Laporan_Pembinaan_${getTodayWibDate()}.pdf`);
 }
 
 export async function exportViolationRecapPdf(
@@ -210,7 +210,7 @@ export async function exportViolationRecapPdf(
   });
 
   appendSignatureBlock(doc, school, printedBy);
-  doc.save(`BIMBINGKU_Rekap_Pelanggaran_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`BIMBINGKU_Rekap_Pelanggaran_${getTodayWibDate()}.pdf`);
 }
 
 export async function exportBkActivityReportPdf(
@@ -251,7 +251,7 @@ export async function exportBkActivityReportPdf(
   });
 
   appendSignatureBlock(doc, school, printedBy);
-  doc.save(`BIMBINGKU_Aktivitas_Layanan_BK_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`BIMBINGKU_Aktivitas_Layanan_BK_${getTodayWibDate()}.pdf`);
 }
 
 export async function exportCoachingSummonsPdf(

@@ -38,6 +38,7 @@ export interface SchoolSettings {
   principal_name: string;
   principal_nip: string;
   logo_url: string;
+  login_banner_url: string;
   violation_period_type: ViolationPeriodType;
   violation_period_start: string | null;
   violation_period_end: string | null;

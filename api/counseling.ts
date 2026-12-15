@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getStudentIdForUser, requireAuth } from './_lib/auth.js';
-import { query, queryOne } from './_lib/db.js';
+import { getTodayWibDate, query, queryOne } from './_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -56,7 +56,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             b.student_id,
             caller.id,
             b.source_type || 'perkembangan',
-            b.record_date || new Date().toISOString().slice(0, 10),
+            b.record_date || getTodayWibDate(),
             String(b.title).trim(),
             String(b.shared_summary).trim(),
             b.is_approved !== false,
@@ -137,7 +137,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         [
           b.student_id,
           caller.id,
-          b.session_date || new Date().toISOString().slice(0, 10),
+          b.session_date || getTodayWibDate(),
           b.service_type || 'Konseling Individu',
           String(b.topic).trim(),
           String(b.confidential_notes).trim(),

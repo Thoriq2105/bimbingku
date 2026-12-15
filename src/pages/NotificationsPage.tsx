@@ -101,9 +101,9 @@ export function NotificationsPage() {
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-headline text-headline-md text-primary">Notifikasi Otomatis Pelanggaran (3+ Kali)</h2>
+            <h2 className="font-headline text-headline-md text-primary">Notifikasi Tindak Lanjut Pelanggaran</h2>
             <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
-              Sistem otomatis mendeteksi siswa yang mencapai ambang batas dalam periode aktif (tanpa duplikasi dan tanpa pengiriman ke orang tua). Guru BK wajib memverifikasi sebelum selesai.
+              Daftar siswa yang mencapai batas pelanggaran pada periode berjalan untuk verifikasi dan tindak lanjut Guru BK.
             </p>
           </div>
         </div>
@@ -125,8 +125,8 @@ export function NotificationsPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={<BellRing className="w-6 h-6" />}
-            title="Belum ada notifikasi ambang pelanggaran"
-            description="Notifikasi akan dibuat otomatis oleh sistem jika ada siswa mencapai 3 kali pelanggaran atau lebih pada periode berjalan."
+            title="Tidak ada notifikasi aktif"
+            description="Siswa yang mencapai batas pelanggaran pada periode berjalan akan muncul di daftar ini untuk ditindaklanjuti."
           />
         ) : (
           <div className="divide-y divide-outline-variant">

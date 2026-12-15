@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Building2,
   Edit3,
+  Image as ImageIcon,
   KeyRound,
   Loader2,
   Plus,
@@ -27,35 +28,7 @@ import type {
   ViolationPeriodType,
   ViolationSeverity,
 } from '../types/database';
-
-async function compressLogoToDataUrl(file: File): Promise<string> {
-  const rawUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = reject;
-    el.src = rawUrl;
-  });
-
-  const maxDim = 240;
-  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-  const w = Math.max(1, Math.round(img.width * scale));
-  const h = Math.max(1, Math.round(img.height * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return rawUrl;
-  ctx.drawImage(img, 0, 0, w, h);
-  return canvas.toDataURL('image/png');
-}
+import { compressImageToDataUrl } from '../utils/imageCompress';
 
 export function SettingsPage() {
   const { profile, schoolSettings, refreshSchoolContext } = useAuth();
@@ -72,6 +45,7 @@ export function SettingsPage() {
     principal_name: '',
     principal_nip: '',
     logo_url: '',
+    login_banner_url: '',
     violation_period_type: 'semester' as ViolationPeriodType,
     violation_period_start: '',
     violation_period_end: '',
@@ -79,6 +53,7 @@ export function SettingsPage() {
   });
   const [savingSchool, setSavingSchool] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
 
   const [categories, setCategories] = useState<ViolationCategory[]>([]);
   const [catModalOpen, setCatModalOpen] = useState(false);
@@ -118,6 +93,7 @@ export function SettingsPage() {
         principal_name: schoolSettings.principal_name || '',
         principal_nip: schoolSettings.principal_nip || '',
         logo_url: schoolSettings.logo_url || '',
+        login_banner_url: schoolSettings.login_banner_url || '',
         violation_period_type: schoolSettings.violation_period_type || 'semester',
         violation_period_start: schoolSettings.violation_period_start
           ? String(schoolSettings.violation_period_start).slice(0, 10)
@@ -162,13 +138,32 @@ export function SettingsPage() {
     if (!file) return;
     setUploadingLogo(true);
     try {
-      const dataUrl = await compressLogoToDataUrl(file);
+      const dataUrl = await compressImageToDataUrl(file, { maxDim: 240, mimeType: 'image/png' });
       setSchoolForm((prev) => ({ ...prev, logo_url: dataUrl }));
-      showToast('Logo siap disimpan', 'success', 'Klik Simpan Identitas Sekolah untuk menerapkan ke database Neon.');
+      showToast('Logo sekolah dipilih', 'success', 'Klik Simpan Identitas Sekolah untuk menerapkan.');
     } catch {
       showToast('Gagal memproses file gambar', 'error');
     } finally {
       setUploadingLogo(false);
+    }
+  };
+
+  const handleUploadBanner = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingBanner(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, {
+        maxDim: 1100,
+        mimeType: 'image/jpeg',
+        quality: 0.82,
+      });
+      setSchoolForm((prev) => ({ ...prev, login_banner_url: dataUrl }));
+      showToast('Banner login dipilih', 'success', 'Klik Simpan Identitas Sekolah untuk menerapkan.');
+    } catch {
+      showToast('Gagal memproses gambar banner', 'error');
+    } finally {
+      setUploadingBanner(false);
     }
   };
 
@@ -308,7 +303,7 @@ export function SettingsPage() {
       <section className="bg-surface-elevated/90 border border-outline-variant rounded-md p-5 shadow-sm">
         <h2 className="font-headline text-headline-md text-primary">Pengaturan Sekolah & Hak Akses</h2>
         <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
-          Atur identitas sekolah, logo kop laporan PDF, periode hitung pelanggaran otomatis, kategori pelanggaran, dan akun pengguna.
+          Kelola identitas sekolah, banner login, aturan kedisiplinan, dan akun pengguna.
         </p>
       </section>
 
@@ -342,25 +337,62 @@ export function SettingsPage() {
           onSubmit={handleSaveSchool}
           className="bg-surface-elevated/90 border border-outline-variant rounded-md p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
-          <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-outline-variant">
-            {schoolForm.logo_url ? (
-              <img
-                src={schoolForm.logo_url}
-                alt="Logo Sekolah"
-                className="w-16 h-16 rounded-md object-cover border border-outline bg-surface"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-md bg-secondary text-primary flex items-center justify-center font-title">
-                LOGO
+          <div className="sm:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 border-b border-outline-variant">
+            <div className="flex items-center gap-4">
+              {schoolForm.logo_url ? (
+                <img
+                  src={schoolForm.logo_url}
+                  alt="Logo Sekolah"
+                  className="w-16 h-16 rounded-md object-cover border border-outline bg-surface shrink-0"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-md bg-secondary text-primary flex items-center justify-center font-title shrink-0">
+                  LOGO
+                </div>
+              )}
+              <div>
+                <p className="font-title text-title-md text-on-surface">Logo Sekolah</p>
+                <p className="font-body text-body-sm text-on-surface-variant">Tampil di sidebar, login, dan kop PDF.</p>
+                <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-secondary text-primary font-label text-label-md hover:bg-secondary-hover cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  <span>{uploadingLogo ? 'Memproses...' : 'Unggah Logo'}</span>
+                  <input type="file" accept="image/*" onChange={handleUploadLogo} className="hidden" />
+                </label>
               </div>
-            )}
-            <div>
-              <p className="font-title text-title-md text-on-surface">Logo Sekolah (Kop Laporan PDF & Sidebar)</p>
-              <label className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-secondary text-primary font-label text-label-md hover:bg-secondary-hover cursor-pointer">
-                <Upload className="w-4 h-4" />
-                <span>{uploadingLogo ? 'Memproses...' : 'Unggah Logo Baru'}</span>
-                <input type="file" accept="image/*" onChange={handleUploadLogo} className="hidden" />
-              </label>
+            </div>
+
+            <div className="flex items-center gap-4">
+              {schoolForm.login_banner_url ? (
+                <img
+                  src={schoolForm.login_banner_url}
+                  alt="Banner Login"
+                  className="w-28 h-16 rounded-md object-cover border border-outline bg-surface shrink-0"
+                />
+              ) : (
+                <div className="w-28 h-16 rounded-md bg-secondary text-primary flex items-center justify-center shrink-0">
+                  <ImageIcon className="w-6 h-6" />
+                </div>
+              )}
+              <div>
+                <p className="font-title text-title-md text-on-surface">Banner Foto Halaman Login</p>
+                <p className="font-body text-body-sm text-on-surface-variant">Foto sekolah pada halaman masuk.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-secondary text-primary font-label text-label-md hover:bg-secondary-hover cursor-pointer">
+                    <Upload className="w-4 h-4" />
+                    <span>{uploadingBanner ? 'Memproses...' : 'Unggah Banner'}</span>
+                    <input type="file" accept="image/*" onChange={handleUploadBanner} className="hidden" />
+                  </label>
+                  {schoolForm.login_banner_url && (
+                    <button
+                      type="button"
+                      onClick={() => setSchoolForm((prev) => ({ ...prev, login_banner_url: '' }))}
+                      className="px-2.5 py-1.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm hover:bg-red-200"
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -555,7 +587,7 @@ export function SettingsPage() {
             <div>
               <h3 className="font-title text-title-lg text-primary">Daftar Akun Pengguna ({users.length})</h3>
               <p className="font-body text-body-sm text-on-surface-variant">
-                Buat, ubah peran, reset kata sandi, atau nonaktifkan akun langsung di database PostgreSQL Neon.
+                Kelola akun, peran akses, status aktif, dan atur ulang kata sandi pengguna.
               </p>
             </div>
             <button
