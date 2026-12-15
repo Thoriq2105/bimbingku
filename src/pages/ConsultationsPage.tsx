@@ -9,7 +9,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiGet, apiPatch, apiPost } from '../lib/api';
 import { invalidateCache, subscribeCacheInvalidation } from '../lib/cache';
-import { formatDateId, getTodayWibDate } from '../lib/format';
+import {
+  extractWibDateInput,
+  extractWibTimeInput,
+  formatDateId,
+  getCurrentWibTime,
+  getTodayWibDate,
+} from '../lib/format';
 import type { ConsultationRequest, ConsultationStatus, Student } from '../types/database';
 
 const PAGE_SIZE = 10;
@@ -39,7 +45,7 @@ export function ConsultationsPage() {
     category: 'Akademik' as ConsultationRequest['category'],
     reason: '',
     preferred_date: getTodayWibDate(),
-    preferred_time: '09:00',
+    preferred_time: getCurrentWibTime(),
     location: 'Ruang BK',
   });
 
@@ -93,7 +99,7 @@ export function ConsultationsPage() {
       category: 'Akademik',
       reason: '',
       preferred_date: getTodayWibDate(),
-      preferred_time: '09:00',
+      preferred_time: getCurrentWibTime(),
       location: 'Ruang BK',
     });
     setCreateOpen(true);
@@ -133,8 +139,12 @@ export function ConsultationsPage() {
   };
 
   const openReviewModal = (req: ConsultationRequest, defaultStatus: ConsultationStatus) => {
-    const baseDate = req.scheduled_at ? String(req.scheduled_at).slice(0, 10) : String(req.preferred_date).slice(0, 10);
-    const baseTime = req.scheduled_at ? String(req.scheduled_at).slice(11, 16) : req.preferred_time || '09:00';
+    const baseDate = req.scheduled_at
+      ? extractWibDateInput(req.scheduled_at)
+      : extractWibDateInput(req.preferred_date);
+    const baseTime = req.scheduled_at
+      ? extractWibTimeInput(req.scheduled_at, req.preferred_time)
+      : req.preferred_time || getCurrentWibTime();
     setReviewTarget(req);
     setReviewForm({
       status: defaultStatus,

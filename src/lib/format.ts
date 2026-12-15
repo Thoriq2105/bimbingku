@@ -11,6 +11,40 @@ export function getTodayWibDate(): string {
   }).format(new Date());
 }
 
+export function getCurrentWibTime(): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: WIB_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+}
+
+export function extractWibDateInput(dateStr?: string | null): string {
+  if (!dateStr) return getTodayWibDate();
+  if (dateStr.length === 10) return dateStr;
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return getTodayWibDate();
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: WIB_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+export function extractWibTimeInput(dateStr?: string | null, fallback?: string): string {
+  if (!dateStr) return fallback || getCurrentWibTime();
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return fallback || getCurrentWibTime();
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: WIB_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+}
+
 export function getMonthsAgoWibDate(months: number): string {
   const [y, m, d] = getTodayWibDate().split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1 - months, d));

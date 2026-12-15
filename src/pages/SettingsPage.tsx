@@ -19,7 +19,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../lib/api';
 import { invalidateCache } from '../lib/cache';
-import { getRoleLabel } from '../lib/format';
+import { getInitials, getRoleLabel } from '../lib/format';
 import type {
   Profile,
   Student,
@@ -133,16 +133,30 @@ export function SettingsPage() {
     );
   }
 
+  const persistSchoolPatch = async (nextForm: typeof schoolForm) => {
+    await apiPatch('/api/school', {
+      entity: 'school_settings',
+      id: schoolSettings?.id || '00000000-0000-0000-0000-000000000001',
+      ...nextForm,
+      violation_period_start: nextForm.violation_period_start || null,
+      violation_period_end: nextForm.violation_period_end || null,
+      violation_threshold: Number(nextForm.violation_threshold) || 3,
+    });
+    await refreshSchoolContext();
+  };
+
   const handleUploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingLogo(true);
     try {
       const dataUrl = await compressImageToDataUrl(file, { maxDim: 240, mimeType: 'image/png' });
-      setSchoolForm((prev) => ({ ...prev, logo_url: dataUrl }));
-      showToast('Logo sekolah dipilih', 'success', 'Klik Simpan Identitas Sekolah untuk menerapkan.');
-    } catch {
-      showToast('Gagal memproses file gambar', 'error');
+      const next = { ...schoolForm, logo_url: dataUrl };
+      setSchoolForm(next);
+      await persistSchoolPatch(next);
+      showToast('Logo sekolah berhasil disimpan', 'success');
+    } catch (err) {
+      showToast('Gagal menyimpan logo sekolah', 'error', err instanceof Error ? err.message : undefined);
     } finally {
       setUploadingLogo(false);
     }
@@ -154,14 +168,30 @@ export function SettingsPage() {
     setUploadingBanner(true);
     try {
       const dataUrl = await compressImageToDataUrl(file, {
-        maxDim: 1100,
+        maxDim: 960,
         mimeType: 'image/jpeg',
-        quality: 0.82,
+        quality: 0.78,
       });
-      setSchoolForm((prev) => ({ ...prev, login_banner_url: dataUrl }));
-      showToast('Banner login dipilih', 'success', 'Klik Simpan Identitas Sekolah untuk menerapkan.');
-    } catch {
-      showToast('Gagal memproses gambar banner', 'error');
+      const next = { ...schoolForm, login_banner_url: dataUrl };
+      setSchoolForm(next);
+      await persistSchoolPatch(next);
+      showToast('Banner foto login berhasil disimpan', 'success');
+    } catch (err) {
+      showToast('Gagal menyimpan banner login', 'error', err instanceof Error ? err.message : undefined);
+    } finally {
+      setUploadingBanner(false);
+    }
+  };
+
+  const handleRemoveBanner = async () => {
+    setUploadingBanner(true);
+    try {
+      const next = { ...schoolForm, login_banner_url: '' };
+      setSchoolForm(next);
+      await persistSchoolPatch(next);
+      showToast('Banner login dihapus', 'info');
+    } catch (err) {
+      showToast('Gagal menghapus banner', 'error', err instanceof Error ? err.message : undefined);
     } finally {
       setUploadingBanner(false);
     }
@@ -171,15 +201,7 @@ export function SettingsPage() {
     e.preventDefault();
     setSavingSchool(true);
     try {
-      await apiPatch('/api/school', {
-        entity: 'school_settings',
-        id: schoolSettings?.id || '00000000-0000-0000-0000-000000000001',
-        ...schoolForm,
-        violation_period_start: schoolForm.violation_period_start || null,
-        violation_period_end: schoolForm.violation_period_end || null,
-        violation_threshold: Number(schoolForm.violation_threshold) || 3,
-      });
-      await refreshSchoolContext();
+      await persistSchoolPatch(schoolForm);
       showToast('Pengaturan sekolah disimpan', 'success');
     } catch (err) {
       showToast('Gagal menyimpan pengaturan', 'error', err instanceof Error ? err.message : undefined);
@@ -385,8 +407,9 @@ export function SettingsPage() {
                   {schoolForm.login_banner_url && (
                     <button
                       type="button"
-                      onClick={() => setSchoolForm((prev) => ({ ...prev, login_banner_url: '' }))}
-                      className="px-2.5 py-1.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm hover:bg-red-200"
+                      disabled={uploadingBanner}
+                      onClick={handleRemoveBanner}
+                      className="px-2.5 py-1.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm hover:bg-red-200 disabled:opacity-60"
                     >
                       Hapus
                     </button>
@@ -614,8 +637,19 @@ export function SettingsPage() {
                 {users.map((u) => (
                   <tr key={u.id} className="hover:bg-surface-container-low/70">
                     <td className="py-3 px-4">
-                      <p className="font-title text-title-md text-on-surface">{u.full_name}</p>
-                      <p className="font-body text-body-sm text-on-surface-variant">{u.email}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full overflow-hidden bg-secondary text-primary font-label text-label-sm flex items-center justify-center shrink-0 border border-outline-variant">
+                          {u.avatar_url ? (
+                            <img src={u.avatar_url} alt={u.full_name} className="w-full h-full object-cover" />
+                          ) : (
+                            getInitials(u.full_name)
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-title text-title-md text-on-surface truncate">{u.full_name}</p>
+                          <p className="font-body text-body-sm text-on-surface-variant truncate">{u.email}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3 px-4 font-label text-label-md text-primary">{getRoleLabel(u.role)}</td>
                     <td className="py-3 px-4 font-mono text-mono-sm text-on-surface-variant">{u.nip_nis || '-'}</td>

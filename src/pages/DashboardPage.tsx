@@ -128,8 +128,12 @@ export function DashboardPage() {
         {/* Student Identity Banner */}
         <section className="bg-surface-elevated/90 border border-outline-variant rounded-md p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-b from-sidebar-start to-sidebar-end text-on-sidebar font-title text-title-lg flex items-center justify-center shrink-0">
-              {getInitials(profile.full_name)}
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-b from-sidebar-start to-sidebar-end text-on-sidebar font-title text-title-lg flex items-center justify-center shrink-0 border border-outline-variant">
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" />
+              ) : (
+                getInitials(profile.full_name)
+              )}
             </div>
             <div>
               <h2 className="font-title text-title-lg text-on-surface">{studentRecord?.full_name || profile.full_name}</h2>
